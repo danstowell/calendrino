@@ -26,7 +26,6 @@ import json
 from datetime import date, time, datetime, timedelta, timezone
 import pytz
 from zoneinfo import ZoneInfo
-from operator import itemgetter
 from html import escape
 import hashlib
 from time import sleep
@@ -270,7 +269,8 @@ def render_caldata_html(data):
 						ret += "<div class='calitem allday %s'%s>%s%s</div>" % (item['calsrcclass'], ttl, longsym, item['summary'])
 					ret += "<div class='alldayseparator'></div>"
 
-					for item in sorted(days[day][1], key=itemgetter("tstart")):
+					# A continuation was already in progress when this day began.
+					for item in sorted(days[day][1], key=lambda item: (not item['hasprev'], item['tstart'])):
 						ttl = _makeitemtooltip(item)
 						item_tend   = item['tend'].strftime("%H:%M")
 						item_tstart = item['tstart'].strftime("%H:%M")
